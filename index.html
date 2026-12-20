@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeon Legends</title>
+<style>
+:root{--navy:#172b4d;--blue:#315b91;--gold:#ffc84b;--gold2:#e99b20;--cream:#fff4d7;--panel:#213c63;--ink:#13223a;--muted:#b9c9df;--green:#62d477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#426da5,#172b4d 65%);font-family:Trebuchet MS,system-ui,sans-serif;color:#fff;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}button:active{transform:translateY(1px)}
+.top{height:68px;background:#142744eF;border-bottom:3px solid #e7b54c;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px;position:sticky;top:0;z-index:5}
+.profile{display:flex;align-items:center;gap:10px}.avatar{width:46px;height:46px;border-radius:13px;border:3px solid var(--gold);background:linear-gradient(145deg,#81b7db,#27436e);display:grid;place-items:center;font-size:22px}.name{font-weight:900}.sub{font-size:11px;color:#c7d5e7}.resources{display:flex;gap:8px}.resource{background:#0e1c34;border:1px solid #57749b;border-radius:20px;padding:7px 12px;font-weight:900;color:#ffe08a;white-space:nowrap}.resource b{color:white;margin-left:5px}.resource button{background:#e9a82e;border-radius:8px;color:#38250a;padding:1px 7px;margin-left:5px}
+.wrap{max-width:1180px;margin:auto;padding:16px}.hero{background:linear-gradient(120deg,#365f8e,#24466f 55%,#172d4c);border:2px solid #7997bb;border-radius:18px;min-height:245px;position:relative;overflow:hidden;display:flex;align-items:center;padding:24px;box-shadow:0 8px 0 #10213b}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,#f6d17a44,transparent 28%),linear-gradient(0deg,#10243b77,transparent 60%)}
+.castle{position:absolute;right:9%;bottom:-18px;font-size:145px;opacity:.3;filter:drop-shadow(0 5px 3px #10213b);user-select:none}.heroText{position:relative;z-index:1;max-width:540px}.eyebrow{color:#ffda7a;font-weight:900;letter-spacing:2px;font-size:11px}.hero h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,54px);line-height:.98;margin:8px 0;text-shadow:0 3px #142744}.hero p{color:#dbe7f6;max-width:440px}.btn{background:linear-gradient(#ffdf78,#f2a92b);color:#482d0b;font-weight:1000;border:2px solid #ffe9a6;border-radius:12px;padding:12px 20px;box-shadow:0 4px 0 #9b5d13;text-shadow:0 1px #fff5;}.btn.blue{background:linear-gradient(#6eb4f0,#3473b6);color:#fff;border-color:#a7d7ff;box-shadow:0 4px 0 #1b416c}.btn.green{background:linear-gradient(#8be68c,#35a94e);color:#113c1a;border-color:#c4ffc3;box-shadow:0 4px 0 #1b6b31}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.panel{background:linear-gradient(145deg,#294a73,#1b3457);border:1px solid #6685aa;border-radius:15px;padding:14px;box-shadow:0 5px 0 #10213b}.panel h2{font-size:17px;margin:0 0 12px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 10px}.sectionhead h2{margin:0;font-size:20px}.muted{color:#bdcde1;font-size:12px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.quick button{background:#172d4b;border:1px solid #5d7da4;border-radius:12px;padding:12px 6px;font-weight:900}.quick .qicon{font-size:27px;display:block;margin-bottom:5px}
+.chests{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chest{background:#182f50;border:1px solid #6c88ac;border-radius:12px;padding:10px 6px;text-align:center}.chestArt{height:55px;display:grid;place-items:center;font-size:38px;filter:drop-shadow(0 4px 2px #0007)}.chest strong{display:block;font-size:12px}.chest small{color:#c5d6eb}
+.quest{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff18}.quest:last-child{border:0}.questIcon{font-size:22px}.questText{flex:1;font-size:12px}.progress{height:7px;background:#101f36;border-radius:8px;overflow:hidden;margin-top:5px}.progress i{display:block;height:100%;background:#75d67a}
+.nav{display:flex;gap:7px;overflow:auto;margin:16px 0 8px;padding-bottom:5px}.nav button{flex:1;min-width:80px;padding:11px 8px;background:#152b49;border:1px solid #55759b;border-radius:11px;font-weight:900;color:#dce8f6}.nav button.active{background:linear-gradient(#ffd76a,#e9a52b);color:#462c0b;border-color:#fff0b0}
+.view{display:none}.view.active{display:block}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.card{background:#132744;border:3px solid #8c9bb0;border-radius:13px;overflow:hidden;position:relative;box-shadow:0 4px 0 #0b192c;cursor:pointer;transition:.15s}.card:hover{transform:translateY(-3px)}.card.rare{border-color:#54a8f2}.card.epic{border-color:#b77aff}.card.legendary{border-color:#f6c34d}.card.mythic{border-color:#f17b79}
+.art{height:142px;position:relative;overflow:hidden;background:linear-gradient(145deg,#466f9c,#172b4d)}.art svg{width:100%;height:100%;display:block}.cost{position:absolute;top:6px;left:6px;width:27px;height:27px;border-radius:50%;background:#8752d9;border:2px solid #e1c8ff;display:grid;place-items:center;font-weight:1000;box-shadow:0 2px 3px #0008}.cardInfo{padding:7px 8px 9px}.cardName{font-weight:1000;font-size:13px}.rarity{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#c5d4e8}.cardStats{font-size:10px;color:#d5e1f0;margin-top:4px;display:flex;justify-content:space-between}
+.deckslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.slot{height:85px;border:2px dashed #7692b4;border-radius:10px;background:#132744;display:grid;place-items:center;color:#a9bdd6;font-size:12px}.slot.filled{border-style:solid}
+.battleStage{position:relative;min-height:245px;border:2px solid #829cba;border-radius:16px;overflow:hidden;margin:12px 0 14px;background:linear-gradient(#8fc4e8 0%,#c9dce0 52%,#829f87 53%,#48694f 100%);box-shadow:inset 0 -18px 0 #294b43,0 5px 0 #10213b}
+.battleStage:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,#fff8cf99,transparent 25%),linear-gradient(180deg,#ffffff18,transparent 55%)}
+.battleStage:after{content:"";position:absolute;left:-5%;right:-5%;bottom:32px;height:76px;background:#66865d;border-radius:50% 50% 0 0 / 38% 38% 0 0;border-top:5px solid #9ab47a;box-shadow:0 12px 0 #3d6048}
+.arenaLabel{position:absolute;z-index:2;top:12px;left:14px;background:#172d4bd9;border:1px solid #d6c18a;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:1000;letter-spacing:1px;color:#ffe19a}
+.arenaFighter{position:absolute;z-index:3;bottom:33px;width:34%;max-width:190px;filter:drop-shadow(0 9px 4px #102b2b88);transition:transform .2s}
+.arenaFighter.heroSide{left:8%;animation:heroIdle 2.8s ease-in-out infinite}
+.arenaFighter.bossSide{right:8%;transform:scaleX(-1);animation:bossIdle 3.2s ease-in-out infinite}
+.arenaFighter svg{width:100%;height:auto;display:block}
+.arenaFighter.bossSide svg{filter:hue-rotate(305deg) saturate(.8)}
+.arenaFighter.attack{animation:heroAttack .42s ease-in-out!important}
+.arenaFighter.bossSide.attack{animation:bossAttack .42s ease-in-out!important}
+.arenaVS{position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);font-family:Georgia,serif;font-size:27px;font-weight:1000;color:#fff2bd;text-shadow:0 3px 0 #5b3b2b,0 0 12px #fff}
+.arenaName{position:absolute;z-index:4;bottom:10px;font-size:11px;font-weight:1000;text-shadow:0 2px 3px #15263a}
+.arenaName.left{left:8%}.arenaName.right{right:8%}
+.arenaHp{position:absolute;z-index:4;top:43px;width:34%;height:11px;border:2px solid #fff;border-radius:9px;background:#1b2c3d;overflow:hidden;box-shadow:0 2px 3px #17263c}
+.arenaHp.left{left:8%}.arenaHp.right{right:8%}
+.arenaHp i{display:block;height:100%;background:linear-gradient(90deg,#62d477,#b7f078);transition:width .25s}
+.arenaHp.right i{background:linear-gradient(90deg,#f5b64c,#ef665d)}
+.damageFloat{position:absolute;z-index:5;top:33%;font-size:25px;font-weight:1000;color:#fff2a4;text-shadow:0 3px 3px #622d24;opacity:0;pointer-events:none}
+.damageFloat.left{left:22%}.damageFloat.right{right:22%}
+.damageFloat.show{animation:floatDamage .8s ease-out}
+/* Card-specific combat VFX */
+.stageFX{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.fxProjectile{position:absolute;left:24%;top:43%;width:58px;height:58px;opacity:0;filter:drop-shadow(0 4px 7px #18253c99)}
+.fxProjectile svg{width:100%;height:100%;display:block;overflow:visible}
+.fxProjectile.fire{animation:fireShot .62s cubic-bezier(.2,.7,.2,1) forwards}
+.fxProjectile.arrow{width:76px;height:30px;animation:arrowShot .48s cubic-bezier(.2,.7,.2,1) forwards}
+.fxProjectile.dragonfire{width:116px;height:74px;animation:dragonBreath .7s ease-out forwards}
+.fxProjectile.shadow{animation:shadowShot .62s ease-in forwards}
+.fxSlash{position:absolute;left:43%;top:22%;width:100px;height:115px;opacity:0;transform:rotate(-18deg);filter:drop-shadow(0 0 8px #fff2b0)}
+.fxSlash svg{width:100%;height:100%}.fxSlash.sword{animation:swordSlash .48s ease-out forwards}.fxSlash.dagger{width:76px;height:90px;animation:daggerSlash .38s ease-out forwards}
+.fxShock{position:absolute;left:56%;bottom:20%;width:150px;height:58px;border:5px solid #d9c39a;border-radius:50%;opacity:0;transform:scale(.2);filter:drop-shadow(0 0 8px #f1d59a)}
+.fxShock.show{animation:quake .65s ease-out forwards}
+.fxHeal{position:absolute;left:11%;top:12%;width:34%;height:76%;border-radius:50%;opacity:0;background:radial-gradient(ellipse,#fff8bf99 0%,#9dffcf55 38%,transparent 72%);filter:blur(3px)}
+.fxHeal.show{animation:healingGlow .9s ease-out forwards}
+.fxImpact{position:absolute;right:19%;top:35%;width:66px;height:66px;opacity:0;border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#ffe28b 8% 18%,#ff7c42 25%,#ff7c4200 70%)}
+.fxImpact.show{animation:impactBurst .45s ease-out forwards}
+@keyframes fireShot{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-20deg)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(245px,-12px) scale(1.25) rotate(25deg)}}
+@keyframes arrowShot{0%{opacity:0;transform:translate(0,0) rotate(-8deg)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(265px,-10px) rotate(-8deg)}}
+@keyframes dragonBreath{0%{opacity:0;transform:translate(0,0) scale(.45)}15%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate(225px,-4px) scale(1.5)}}
+@keyframes shadowShot{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:.95}100%{opacity:0;transform:translate(240px,8px) scale(1.7) rotate(130deg)}}
+@keyframes swordSlash{0%{opacity:0;transform:translate(0,18px) rotate(-40deg) scale(.55)}35%{opacity:1}100%{opacity:0;transform:translate(88px,-8px) rotate(22deg) scale(1.15)}}
+@keyframes daggerSlash{0%{opacity:0;transform:translate(0,15px) rotate(-65deg) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translate(90px,-12px) rotate(35deg) scale(1.1)}}
+@keyframes quake{0%{opacity:0;transform:scale(.2)}30%{opacity:.95}100%{opacity:0;transform:scale(1.5)}}
+@keyframes healingGlow{0%{opacity:0;transform:scale(.65)}30%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
+@keyframes impactBurst{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.1)}}
+@keyframes heroIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes bossIdle{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-4px)}}
+@keyframes heroAttack{0%{transform:translateX(0) scale(1)}45%{transform:translateX(75px) scale(1.08)}100%{transform:translateX(0) scale(1)}}
+@keyframes bossAttack{0%{transform:scaleX(-1) translateX(0)}45%{transform:scaleX(-1) translateX(65px) scale(1.08)}100%{transform:scaleX(-1) translateX(0)}}
+@keyframes floatDamage{0%{opacity:0;transform:translateY(15px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translateY(-32px) scale(1.2)}}
+@media(max-width:600px){.battleStage{min-height:205px}.arenaFighter{width:39%;bottom:30px}.arenaFighter.heroSide{left:3%}.arenaFighter.bossSide{right:3%}.arenaName.left{left:4%}.arenaName.right{right:4%}.arenaHp.left{left:4%}.arenaHp.right{right:4%}.arenaVS{font-size:22px}}
+
+.battlebox{display:grid;grid-template-columns:1fr 1fr;gap:12px}.enemy{background:linear-gradient(145deg,#603e51,#2d2d4d);border-color:#c17d8e}.battleArena{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.fighter{background:#152a48;border:1px solid #6984a5;border-radius:13px;padding:14px;text-align:center}.fighter .portrait{font-size:55px}.hp{height:10px;background:#0b192d;border-radius:8px;overflow:hidden;margin:7px 0}.hp i{height:100%;display:block;background:#63d47b}.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hand .card{min-width:0}.hand .art{height:92px}.hand .cardInfo{padding:5px}.hand .cardName{font-size:11px}
+.log{background:#10213a;border-radius:10px;padding:10px;min-height:65px;color:#d5e1ef;font-size:12px;line-height:1.5}.shopgrid,.rewardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.offer{background:#172d4c;border:1px solid #6b86a7;border-radius:13px;padding:12px}.offer .big{font-size:38px}.offer h3{margin:5px 0}.offer p{font-size:12px;color:#bdcde1;min-height:32px}.eventbanner{background:linear-gradient(110deg,#1b5282,#5b3b83);border:2px solid #e8c16a;border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.eventbanner h2{margin:0;font-size:24px}.codebox{display:flex;gap:8px;margin-top:10px}.codebox input{min-width:0;flex:1;background:#10213a;border:1px solid #6686ab;border-radius:9px;padding:11px;color:white;text-transform:uppercase}
+.basepreview{background:linear-gradient(#87b9dd,#d6e9e7 62%,#6c9b69 63%);border-radius:13px;min-height:210px;display:grid;place-items:center;position:relative;overflow:hidden}.basecastle{font-size:105px;filter:drop-shadow(0 7px 3px #0004)}.skinrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.skin{background:#172d4c;border:1px solid #6b86a7;border-radius:10px;padding:10px;min-width:110px;text-align:center;font-size:12px}
+.modal{position:fixed;inset:0;background:#061224cc;display:none;place-items:center;z-index:10;padding:18px}.modal.show{display:grid}.modalbox{width:min(440px,100%);background:linear-gradient(145deg,#315681,#192e4c);border:2px solid #f2c45d;border-radius:18px;padding:20px;text-align:center;box-shadow:0 15px 60px #0009}.modalbox h2{font-family:Georgia,serif;color:#ffdc83}.reveal{font-size:78px;margin:10px;animation:pop .5s ease}.raritytag{display:inline-block;padding:5px 12px;border-radius:20px;background:#d5a63d;color:#3b280b;font-weight:1000;font-size:11px}@keyframes pop{from{transform:scale(.3) rotate(-15deg);opacity:0}to{transform:scale(1);opacity:1}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f9d36c;color:#372508;padding:10px 18px;border-radius:22px;font-weight:900;z-index:20;display:none;box-shadow:0 4px 15px #0007}
+footer{text-align:center;color:#8fa8c7;font-size:10px;padding:22px}
+@media(max-width:700px){.top{height:auto;flex-wrap:wrap}.resources{width:100%;justify-content:center}.wrap{padding:10px}.hero{min-height:210px;padding:17px}.castle{right:-8px;font-size:100px}.grid{grid-template-columns:1fr}.quick{grid-template-columns:repeat(4,1fr)}.quick button{font-size:11px}.chests{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.battlebox{grid-template-columns:1fr}.deckslots{grid-template-columns:repeat(4,1fr)}.hand{grid-template-columns:repeat(4,minmax(0,1fr))}.art{height:125px}.eventbanner{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="profile"><div class="avatar">♛</div><div><div class="name">RusstiooFl <span style="color:#ffda75">★</span></div><div class="sub">Dungeon Keeper · Level <b id="level">1</b></div></div></div>
+ <div class="resources"><div class="resource">🪙 <b id="gold">850</b> <button onclick="toast('Earn coins by winning battles!')">+</button></div><div class="resource">💎 <b id="gems">35</b> <button onclick="toast('Gem shop coming soon!')">+</button></div><div class="resource">🏆 <b id="trophies">0</b></div></div>
+</header>
+<main class="wrap">
+<section class="hero"><div class="heroText"><div class="eyebrow">THE DUNGEONS ARE CALLING</div><h1>DUNGEON<br>LEGENDS</h1><p>Build your deck. Choose your operator. Defeat the dungeon bosses and claim legendary treasure.</p><button class="btn" onclick="showView('battle')">⚔ ENTER DUNGEON</button></div><div class="castle">🏰</div></section>
+<nav class="nav" id="nav">
+<button class="active" data-view="home" onclick="showView('home')">⌂ Home</button><button data-view="battle" onclick="showView('battle')">⚔ Battle</button><button data-view="cards" onclick="showView('cards')">▤ Cards</button><button data-view="operators" onclick="showView('operators')">♜ Operators</button><button data-view="rewards" onclick="showView('rewards')">🎁 Rewards</button><button data-view="shop" onclick="showView('shop')">Shop</button><button data-view="base" onclick="showView('base')">Base</button>
+</nav>
+<section class="view active" id="home">
+ <div class="sectionhead"><h2>Your adventure</h2><span class="muted">Season 01 · The Forgotten Realm</span></div>
+ <div class="quick">
+  <button onclick="showView('battle')"><span class="qicon">⚔️</span>Battle</button><button onclick="showView('cards')"><span class="qicon">🃏</span>Deck</button><button onclick="showView('rewards')"><span class="qicon">🎁</span>Chests</button><button onclick="showView('shop')"><span class="qicon">🛍️</span>Shop</button>
+ </div>
+ <div class="grid">
+  <div class="panel"><h2>🎁 Chest road</h2><div class="chests">
+   <div class="chest"><div class="chestArt">🟦</div><strong>Wooden Chest</strong><small>Win 1 battle</small></div>
+   <div class="chest"><div class="chestArt">🟪</div><strong>Arcane Chest</strong><small>Win 3 battles</small></div>
+   <div class="chest"><div class="chestArt">🟨</div><strong>Royal Chest</strong><small>Win 5 battles</small></div>
+  </div><p class="muted">Victories unlock chests. Open them in Rewards.</p><button class="btn blue" onclick="showView('rewards')">VIEW REWARDS</button></div>
+  <div class="panel"><h2>📜 Daily quests</h2>
+   <div class="quest"><span class="questIcon">⚔</span><div class="questText">Win 1 dungeon battle<div class="progress"><i id="qbar" style="width:0%"></i></div></div><b id="qcount">0/1</b></div>
+   <div class="quest"><span class="questIcon">🃏</span><div class="questText">Upgrade a card<div class="progress"><i id="qbar2" style="width:0%"></i></div></div><b id="qcount2">0/1</b></div>
+   <button class="btn green" onclick="claimQuest()">CLAIM DAILY BONUS · 100 COINS</button>
+  </div>
+ </div>
+ <div class="sectionhead"><h2>Season event</h2><span class="muted">Limited rewards</span></div>
+ <div class="eventbanner"><div><div class="eyebrow">LIMITED-TIME EVENT</div><h2>❄ Frostfall Festival</h2><div class="muted">Collect snow tokens and unlock the Frost Guardian card skin.</div></div><button class="btn" onclick="showView('rewards')">VIEW EVENT</button></div>
+</section>
+<section class="view" id="cards">
+ <div class="sectionhead"><h2>My card collection</h2><span class="muted" id="found">8 cards discovered</span></div>
+ <div class="panel"><p class="muted">Choose cards to build your battle deck. Tap a card for details.</p><div class="deckslots" id="deckslots"></div><div class="cards" id="cardgrid"></div></div>
+</section>
+<section class="view" id="battle">
+ <div class="sectionhead"><h2>Dungeon encounter</h2><span class="muted">Forgotten Catacombs · Floor 1</span></div>
+ <div class="battleStage" id="battleStage">
+  <div class="arenaLabel">FORGOTTEN CATACOMBS · FLOOR 1</div>
+  <div class="arenaHp left"><i id="stagePlayerHp" style="width:100%"></i></div>
+  <div class="arenaHp right"><i id="stageBossHp" style="width:100%"></i></div>
+  <div class="arenaFighter heroSide" id="stageHero">${ART_HERO}</div>
+  <div class="arenaFighter bossSide" id="stageBoss">${ART_BOSS}</div>
+  <div class="stageFX" id="stageFX"></div>
+  <div class="arenaVS">VS</div>
+  <div class="arenaName left" id="stageHeroName">YOUR OPERATOR</div>
+  <div class="arenaName right">CATACOMB GUARDIAN</div>
+  <div class="damageFloat left" id="stagePlayerDamage">−18</div>
+  <div class="damageFloat right" id="stageBossDamage">−24</div>
+</div>
+<div class="battlebox">
+  <div class="panel"><h2>Choose your deck</h2><p class="muted">Select up to four cards in Collection. Your operator joins automatically.</p><div id="battleDeck" class="deckslots"></div><button class="btn" onclick="startBattle()">START BATTLE</button></div>
+  <div class="panel enemy"><h2>☠️ Catacomb Guardian</h2><div style="font-size:55px;text-align:center">🛡️</div><p class="muted">A stone sentinel guarding the first treasure vault.</p><b>Boss · 180 HP</b></div>
+ </div>
+ <div id="arena" style="display:none">
+  <div class="battleArena"><div class="fighter"><b>Your Operator</b><div class="portrait" id="playerPortrait">🧙</div><div class="hp"><i id="playerHp" style="width:100%"></i></div><small id="playerHpText">100 / 100 HP</small></div><div class="fighter"><b>Catacomb Guardian</b><div class="portrait">🛡️</div><div class="hp"><i id="bossHp" style="width:100%"></i></div><small id="bossHpText">180 / 180 HP</small></div></div>
+  <div class="panel"><div style="display:flex;justify-content:space-between"><b>⚡ Energy</b><b id="energy">3 / 3</b></div><div class="log" id="log">The Guardian blocks the vault. Play a card to attack!</div><div class="sectionhead"><h2>Your hand</h2><span class="muted">Tap a card to play it</span></div><div class="hand" id="hand"></div><button class="btn blue" style="margin-top:12px" onclick="endTurn()">END TURN</button></div>
+ </div>
+</section>
+<section class="view" id="operators">
+ <div class="sectionhead"><h2>Operators</h2><span class="muted">Your dungeon champions</span></div><div class="cards" id="opgrid"></div>
+</section>
+<section class="view" id="rewards">
+ <div class="sectionhead"><h2>Treasure vault</h2><span class="muted">Rewards from battles and surprises</span></div>
+ <div class="panel"><div class="eventbanner"><div><div class="eyebrow">MYSTERY GIFT</div><h2>🎁 Frostfall Surprise</h2><div class="muted">A bundle of coins, cards and seasonal cosmetics.</div></div><button class="btn" onclick="openMystery()">OPEN GIFT</button></div>
+ <div class="sectionhead"><h2>Available chests</h2></div><div class="shopgrid" id="chestlist"></div></div>
+ <div class="panel" style="margin-top:12px"><h2>🎟 Redeem a code</h2><p class="muted">Codes can grant coins, cosmetics and exclusive rewards.</p><div class="codebox"><input id="code" placeholder="ENTER CODE"><button class="btn" onclick="redeem()">REDEEM</button></div><p class="muted">Try: FROSTFALL · LEGENDARY · WELCOME</p></div>
+ <div class="panel" style="margin-top:12px"><h2>🏅 Collection milestones</h2><p class="muted">Discover 6 cards to earn 150 coins. Discover all 8 starter cards to earn a bonus chest.</p></div>
+</section>
+<section class="view" id="shop">
+ <div class="sectionhead"><h2>Kingdom shop</h2><span class="muted">Daily selection</span></div><div class="shopgrid">
+ <div class="offer"><div class="big">🟪</div><h3>Arcane Chest</h3><p>Cards, coins and a chance at an Epic card.</p><button class="btn" onclick="buyChest('Arcane Chest',180)">180 coins</button></div>
+ <div class="offer"><div class="big">🪙</div><h3>Coin pouch</h3><p>A little boost for your next upgrades.</p><button class="btn" onclick="buyCoins()">Free daily 100</button></div>
+ <div class="offer"><div class="big">🧊</div><h3>Frost banner</h3><p>A seasonal profile banner for your collection.</p><button class="btn" onclick="buyCosmetic('Frost Banner',120)">120 coins</button></div>
+ <div class="offer"><div class="big">🏰</div><h3>Stone keep base</h3><p>Give your home base a classic royal look.</p><button class="btn" onclick="buyCosmetic('Stone Keep',250)">250 coins</button></div>
+ </div>
+</section>
+<section class="view" id="base">
+ <div class="sectionhead"><h2>Your base</h2><span class="muted">Personalise your home</span></div><div class="panel"><div class="basepreview" id="basepreview"><div class="basecastle">🏰</div></div><div class="skinrow"><button class="skin" onclick="setBase('Royal Keep','🏰')">🏰<br>Royal Keep</button><button class="skin" onclick="setBase('Frost Citadel','❄️')">❄️<br>Frost Citadel</button><button class="skin" onclick="setBase('Shadow Fortress','🌑')">🌑<br>Shadow Fortress</button></div><p class="muted" id="baseName">Equipped: Royal Keep</p></div>
+</section>
+<footer>Dungeon Legends · A single-player prototype. Progress saves in this browser.</footer>
+</main>
+<div class="modal" id="modal"><div class="modalbox"><div class="eyebrow" id="modalEyebrow">REWARD UNLOCKED</div><h2 id="modalTitle">A surprise!</h2><div class="reveal" id="modalArt">🎁</div><div class="raritytag" id="modalTag">RARE</div><p id="modalDesc">You found a reward.</p><button class="btn" onclick="closeModal()">AWESOME!</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const cardData=[
+{id:'knight',name:'Royal Squire',rarity:'Common',cost:2,level:1,desc:'A brave frontline fighter.',atk:24,hp:32,art:'knight'},
+{id:'mage',name:'Ember Mage',rarity:'Rare',cost:3,level:1,desc:'Launches a burst of fire.',atk:38,hp:20,art:'mage'},
+{id:'archer',name:'Wind Ranger',rarity:'Common',cost:2,level:1,desc:'A quick and precise shot.',atk:26,hp:22,art:'archer'},
+{id:'golem',name:'Rune Golem',rarity:'Epic',cost:4,level:1,desc:'A slow but sturdy guardian.',atk:30,hp:55,art:'golem'},
+{id:'dragon',name:'Cinder Drake',rarity:'Legendary',cost:5,level:1,desc:'A young dragon with a fiery breath.',atk:58,hp:42,art:'dragon'},
+{id:'goblin',name:'Cave Sneak',rarity:'Common',cost:1,level:1,desc:'Cheap, fast and mischievous.',atk:18,hp:16,art:'goblin'},
+{id:'priest',name:'Dawn Keeper',rarity:'Epic',cost:4,level:1,desc:'Restores a little health each turn.',atk:20,hp:36,art:'priest'},
+{id:'shade',name:'Nightblade',rarity:'Mythic',cost:5,level:1,desc:'A mysterious assassin from the deep.',atk:65,hp:28,art:'shade'}];
+let state={gold:850,gems:35,trophies:0,wins:0,quest:false,upgraded:false,deck:['knight','mage','archer','golem'],owned:cardData.map(c=>c.id),codes:[],base:'Royal Keep',cosmetics:[],level:1,operator:'warden',daily:false};
+try{let saved=JSON.parse(localStorage.getItem('dl_save'));if(saved)state={...state,...saved}}catch(e){}
+const operators=[{id:'warden',name:'Aldric the Warden',rarity:'Rare',power:'Shieldwall',desc:'Start each battle with 10 bonus HP.',art:'knight'},{id:'oracle',name:'Mira the Oracle',rarity:'Epic',power:'Second Sight',desc:'Your first spell each battle costs 1 less.',art:'priest'},{id:'raven',name:'Vex Nightfall',rarity:'Legendary',power:'Shadow Mark',desc:'Your first attack deals +12 damage.',art:'shade'}];
+function save(){localStorage.setItem('dl_save',JSON.stringify(state));updateTop()}
+function updateTop(){['gold','gems','trophies','level'].forEach(k=>document.getElementById(k).textContent=state[k])}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2200)}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='cards')renderCards();if(v==='battle')renderBattleDeck();if(v==='operators')renderOps();if(v==='rewards')renderChests();window.scrollTo({top:0,behavior:'smooth'})}
+function artSVG(type){let common=`<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#83b8df"/><stop offset="1" stop-color="#263b69"/></linearGradient><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#d4a45a"/><stop offset="1" stop-color="#76502c"/></linearGradient><linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#74baf1"/><stop offset="1" stop-color="#254d91"/></linearGradient></defs><rect width="180" height="180" fill="url(#bg)"/><circle cx="140" cy="35" r="25" fill="#fff" opacity=".12"/><path d="M0 150 Q50 125 90 150 T180 145 V180 H0" fill="#172b4d" opacity=".6"/>`;
+let body='';
+if(type==='knight')body=`<path d="M45 180 Q45 110 90 105 Q140 108 140 180" fill="url(#cloth)" stroke="#17345d" stroke-width="5"/><path d="M58 87 Q50 30 90 24 Q133 31 122 88 L110 111 H68Z" fill="url(#metal)" stroke="#65472c" stroke-width="5"/><path d="M54 65 Q90 5 126 62 L120 45 Q92 12 62 43Z" fill="#315b91" stroke="#d5ae64" stroke-width="4"/><path d="M72 76 Q90 90 108 76" stroke="#4a3527" stroke-width="6" fill="none"/><circle cx="77" cy="67" r="4" fill="#18314f"/><circle cx="104" cy="67" r="4" fill="#18314f"/><path d="M90 45 L90 83" stroke="#fff1ca" stroke-width="3"/>`;
+if(type==='mage')body=`<path d="M40 180 Q42 100 90 98 Q140 100 145 180" fill="#8a3c32" stroke="#49283b" stroke-width="5"/><path d="M53 78 L89 8 L131 80 Q90 60 53 78" fill="#4a397b" stroke="#d7a9ff" stroke-width="5"/><ellipse cx="91" cy="88" rx="34" ry="40" fill="#e9b58b"/><path d="M58 81 Q90 24 124 80 L115 54 Q90 35 65 58Z" fill="#553a80"/><circle cx="78" cy="88" r="4" fill="#3b3150"/><circle cx="104" cy="88" r="4" fill="#3b3150"/><path d="M80 105 Q92 112 104 104" stroke="#9d4f4b" stroke-width="3" fill="none"/><circle cx="137" cy="125" r="18" fill="#64d5ff" opacity=".8"/><path d="M137 96 V154 M108 125 H166" stroke="#d9f6ff" stroke-width="3"/>`;
+if(type==='archer')body=`<path d="M42 180 Q46 112 90 107 Q134 112 140 180" fill="#477c52" stroke="#234c42" stroke-width="5"/><path d="M57 85 Q49 35 90 28 Q130 34 123 86 L111 112 H68Z" fill="#e4b68e"/><path d="M45 65 Q88 8 135 63 L123 54 L60 54Z" fill="#4a7548" stroke="#c9a45c" stroke-width="5"/><path d="M70 87 L109 87" stroke="#563b32" stroke-width="5"/><circle cx="78" cy="82" r="4" fill="#283e34"/><circle cx="103" cy="82" r="4" fill="#283e34"/><path d="M147 35 Q170 90 145 148" stroke="#d8b16b" stroke-width="5" fill="none"/><path d="M144 35 L151 148" stroke="#fff1c5" stroke-width="2"/>`;
+if(type==='golem')body=`<path d="M32 180 L40 85 L70 53 L115 55 L145 95 L150 180Z" fill="#657d91" stroke="#263d58" stroke-width="7"/><path d="M60 65 L68 26 L112 25 L125 68" fill="#8599a6" stroke="#344c64" stroke-width="6"/><path d="M58 85 L79 74 L89 87 L72 99Z M101 87 L116 74 L128 87 L110 100Z" fill="#8df1ff"/><path d="M82 118 L105 118 L95 137Z" fill="#263b56"/><path d="M48 125 L25 155 M132 125 L157 155" stroke="#8ca5b4" stroke-width="18" stroke-linecap="round"/><path d="M90 43 L95 70" stroke="#b5eaff" stroke-width="5"/>`;
+if(type==='dragon')body=`<path d="M26 145 Q12 85 64 57 L85 23 L103 54 Q151 38 158 100 L140 144 L110 170 L55 165Z" fill="#b84c35" stroke="#642d36" stroke-width="6"/><path d="M57 70 Q5 17 22 5 Q69 18 88 57 M112 59 Q145 4 169 19 Q166 58 132 86" fill="#e08a46" stroke="#713b39" stroke-width="5"/><path d="M72 88 L87 81 L96 91 L83 99Z M111 88 L124 81 L134 91 L120 99Z" fill="#ffed8a"/><path d="M91 119 Q110 132 128 117" stroke="#562c34" stroke-width="5" fill="none"/><path d="M49 120 L22 141 L50 145" fill="#e79b54"/>`;
+if(type==='goblin')body=`<path d="M39 180 Q40 111 91 104 Q143 110 144 180" fill="#4d8b55" stroke="#28523e" stroke-width="5"/><path d="M50 83 L23 46 L68 59 Q90 24 119 58 L158 38 L132 91 L118 116 H62Z" fill="#75b65f" stroke="#315d42" stroke-width="5"/><circle cx="75" cy="83" r="6" fill="#ffef9b"/><circle cx="110" cy="83" r="6" fill="#ffef9b"/><path d="M75 108 Q96 126 120 104" stroke="#35513a" stroke-width="6" fill="none"/><path d="M84 111 L90 125 L97 112" fill="#fff1ce"/>`;
+if(type==='priest')body=`<path d="M36 180 Q42 105 90 102 Q140 106 146 180" fill="#e4d7b1" stroke="#806b52" stroke-width="5"/><path d="M54 84 Q49 31 90 25 Q131 31 126 84 L113 112 H68Z" fill="#d9a77e"/><path d="M43 72 Q90 5 137 72 L120 62 L60 62Z" fill="#e9dfc4" stroke="#c5a35f" stroke-width="5"/><circle cx="77" cy="82" r="4" fill="#544b52"/><circle cx="104" cy="82" r="4" fill="#544b52"/><path d="M79 102 Q91 109 103 102" stroke="#9b665b" stroke-width="3" fill="none"/><circle cx="91" cy="140" r="21" fill="#ffe48b" opacity=".9"/><path d="M91 110 V170 M61 140 H121" stroke="#fff6d4" stroke-width="5"/>`;
+if(type==='shade')body=`<path d="M27 180 Q34 100 90 91 Q148 101 153 180" fill="#392d60" stroke="#201e43" stroke-width="6"/><path d="M38 105 Q27 8 91 12 Q155 9 142 105 L120 81 L90 57 L59 85Z" fill="#292944" stroke="#8062b4" stroke-width="5"/><path d="M57 83 L88 70 L124 84 L112 117 L68 117Z" fill="#3b355a"/><path d="M66 88 L85 82 L82 96Z M96 82 L116 88 L100 96Z" fill="#d4a4ff"/><path d="M78 121 L91 137 L104 121" fill="#171c35"/><path d="M48 140 L20 166 M132 140 L160 166" stroke="#7255a3" stroke-width="9"/>`;
+return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">${common}${body}</svg>`}
+function cardHTML(c,small=false){return `<div class="card ${c.rarity.toLowerCase()}" onclick="selectCard('${c.id}')"><div class="art">${artSVG(c.art)}<span class="cost">${c.cost}</span></div><div class="cardInfo"><div class="cardName">${c.name}</div><div class="rarity">${c.rarity}</div><div class="cardStats"><span>ATK ${c.atk}</span><span>LV ${c.level}</span></div></div></div>`}
+function renderCards(){let g=document.getElementById('cardgrid');g.innerHTML=cardData.filter(c=>state.owned.includes(c.id)).map(c=>cardHTML(c)).join('');document.getElementById('found').textContent=state.owned.length+' / 8 discovered';let slots=document.getElementById('deckslots');slots.innerHTML=Array.from({length:4},(_,i)=>{let c=cardData.find(x=>x.id===state.deck[i]);return `<div class="slot ${c?'filled':''}">${c?`<div style="width:100%">${c.name}<br><small>${c.rarity}</small><br><button onclick="removeDeck('${c.id}')" style="background:#9c4141;border-radius:6px;padding:2px 8px;margin-top:3px">Remove</button></div>`:'Tap a card'}</div>`}).join('')}
+function selectCard(id){let c=cardData.find(x=>x.id===id);if(state.deck.includes(id)){toast(c.name+' is already in your deck');return}if(state.deck.length>=4){toast('Your deck is full. Remove a card first.');return}state.deck.push(id);save();renderCards();toast(c.name+' added to deck')}
+function removeDeck(id){state.deck=state.deck.filter(x=>x!==id);save();renderCards()}
+function renderBattleDeck(){document.getElementById('battleDeck').innerHTML=Array.from({length:4},(_,i)=>{let c=cardData.find(x=>x.id===state.deck[i]);return `<div class="slot ${c?'filled':''}">${c?c.name:'Empty slot'}</div>`}).join('')}
+function renderOps(){document.getElementById('opgrid').innerHTML=operators.map(o=>`<div class="card ${o.rarity.toLowerCase()}" onclick="chooseOp('${o.id}')"><div class="art">${artSVG(o.art)}</div><div class="cardInfo"><div class="cardName">${o.name}</div><div class="rarity">${o.rarity} Operator</div><p class="muted">${o.power} · ${o.desc}</p><button class="btn ${state.operator===o.id?'green':'blue'}">${state.operator===o.id?'EQUIPPED':'SELECT'}</button></div></div>`).join('')}
+function chooseOp(id){state.operator=id;save();renderOps();renderBattleScene();toast('Operator equipped!')}
+let fight=null;
+function renderBattleScene(){
+ const op=operators.find(o=>o.id===state.operator)||operators[0];
+ const heroArt=op.art==='shade'?'shade':op.art==='priest'?'priest':'knight';
+ document.getElementById('stageHero').innerHTML=artSVG(heroArt);
+ document.getElementById('stageBoss').innerHTML=artSVG('golem');
+ document.getElementById('stageHeroName').textContent=op.name.toUpperCase();
+}
+function stageDamage(side,amount){
+ const el=document.getElementById(side==='boss'?'stageBossDamage':'stagePlayerDamage');
+ el.textContent='−'+amount;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ const fighter=document.getElementById(side==='boss'?'stageBoss':'stageHero');
+ fighter.classList.remove('attack');void fighter.offsetWidth;fighter.classList.add('attack');
+ if(side==='boss')stageImpact();else stageBossImpact();
+}
+function stageImpact(){const fx=document.getElementById('stageFX');const hit=document.createElement('div');hit.className='fxImpact show';fx.appendChild(hit);setTimeout(()=>hit.remove(),500)}
+function stageBossImpact(){const fx=document.getElementById('stageFX');const hit=document.createElement('div');hit.className='fxShock show';hit.style.left='8%';hit.style.bottom='20%';hit.style.borderColor='#d6d5c7';fx.appendChild(hit);setTimeout(()=>hit.remove(),700)}
+function stageCardEffect(id){
+ const fx=document.getElementById('stageFX');let el=document.createElement('div');
+ const fire='<svg viewBox="0 0 80 80"><defs><radialGradient id="fg"><stop stop-color="#fffbd0"/><stop offset=".35" stop-color="#ffdc55"/><stop offset=".72" stop-color="#ff702b"/><stop offset="1" stop-color="#c52c27" stop-opacity="0"/></radialGradient></defs><path d="M40 3 C60 25 73 39 48 74 C43 81 17 75 17 52 C17 36 31 27 30 13 C38 22 40 26 40 3Z" fill="url(#fg)"/><path d="M40 29 C54 46 48 61 35 66 C25 60 30 47 40 29Z" fill="#fff5b2"/></svg>';
+ const arrow='<svg viewBox="0 0 100 36"><path d="M4 18H82" stroke="#704a2b" stroke-width="5"/><path d="M74 7L98 18 74 29 80 18Z" fill="#d8e6ed" stroke="#526b7d" stroke-width="2"/><path d="M8 18L0 5 18 18 0 31Z" fill="#b75d38"/></svg>';
+ const shadow='<svg viewBox="0 0 80 80"><path d="M40 3C18 12 5 29 15 48c8 17 29 25 45 11 14-13 10-35-4-44-8-5-11 5-8 13 4 10-9 17-15 8-6-8 3-22 7-33Z" fill="#3d286f" stroke="#b18aff" stroke-width="3"/><circle cx="43" cy="37" r="9" fill="#d7b7ff" opacity=".85"/></svg>';
+ const flame='<svg viewBox="0 0 150 90"><path d="M4 47C34 5 67 6 145 42 85 34 65 79 4 47Z" fill="#ff6a2b" opacity=".9"/><path d="M8 47C44 23 77 26 135 43 79 42 59 62 8 47Z" fill="#ffd65a"/><path d="M15 47C52 37 77 38 117 44" stroke="#fff5c0" stroke-width="6" stroke-linecap="round"/></svg>';
+ const slash='<svg viewBox="0 0 100 120"><path d="M8 108Q20 32 89 5Q57 59 8 108Z" fill="#fff3c0" opacity=".9"/><path d="M17 101Q34 42 82 17" stroke="#8bdcff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+ if(id==='mage'){el.className='fxProjectile fire';el.innerHTML=fire}
+ else if(id==='archer'){el.className='fxProjectile arrow';el.innerHTML=arrow}
+ else if(id==='dragon'){el.className='fxProjectile dragonfire';el.innerHTML=flame}
+ else if(id==='shade'){el.className='fxProjectile shadow';el.innerHTML=shadow}
+ else if(id==='golem'){el.className='fxShock show'}
+ else if(id==='priest'){el.className='fxHeal show'}
+ else {el.className='fxSlash '+(id==='goblin'?'dagger':'sword');el.innerHTML=slash}
+ fx.appendChild(el);setTimeout(()=>el.remove(),1000);
+}
+function startBattle(){if(state.deck.length<2){toast('Choose at least 2 cards in Collection');showView('cards');return}fight={hp:100,boss:180,energy:3,turn:1,used:[]};renderBattleScene();document.getElementById('arena').style.display='block';document.getElementById('log').textContent='The Catacomb Guardian awakens. Choose a card to attack!';renderHand();updateFight();document.getElementById('arena').scrollIntoView({behavior:'smooth'})}
+function renderHand(){let ids=state.deck.slice();document.getElementById('hand').innerHTML=ids.map(id=>{let c=cardData.find(x=>x.id===id);return `<div class="card ${c.rarity.toLowerCase()}" onclick="playCard('${id}')"><div class="art">${artSVG(c.art)}</div><div class="cardInfo"><div class="cardName">${c.name}</div><div class="cardStats"><span>⚡${c.cost}</span><span>${c.atk} ATK</span></div></div></div>`}).join('')}
+function updateFight(){document.getElementById('playerHp').style.width=Math.max(0,fight.hp)+'%';document.getElementById('bossHp').style.width=Math.max(0,fight.boss/180*100)+'%';document.getElementById('playerHpText').textContent=Math.max(0,fight.hp)+' / 100 HP';document.getElementById('bossHpText').textContent=Math.max(0,fight.boss)+' / 180 HP';document.getElementById('energy').textContent=fight.energy+' / 5';document.getElementById('stagePlayerHp').style.width=Math.max(0,fight.hp)+'%';document.getElementById('stageBossHp').style.width=Math.max(0,fight.boss/180*100)+'%'}
+function playCard(id){if(!fight||fight.hp<=0||fight.boss<=0)return;let c=cardData.find(x=>x.id===id);if(fight.used.includes(id)){toast('That card has already been played this turn');return}if(fight.energy<c.cost){toast('Not enough energy!');return}fight.energy-=c.cost;fight.used.push(id);let bonus=state.operator==='raven'&&!fight.ravenUsed?12:0;if(bonus)fight.ravenUsed=true;let dmg=c.atk+bonus;fight.boss=Math.max(0,fight.boss-dmg);stageCardEffect(id);stageDamage('boss',dmg);let log=`${c.name} deals ${dmg} damage!`;if(c.id==='priest'){fight.hp=Math.min(100,fight.hp+12);log+=' Dawn Keeper restores 12 HP.'}if(fight.boss<=0){winBattle();return}document.getElementById('log').textContent=log;updateFight();renderHand()}
+function endTurn(){if(!fight||fight.hp<=0||fight.boss<=0)return;let hit=18+Math.floor(Math.random()*10);fight.hp=Math.max(0,fight.hp-hit);stageDamage('player',hit);fight.turn++;fight.energy=Math.min(5,fight.energy+2);fight.used=[];if(fight.hp<=0){document.getElementById('log').textContent='The Guardian defeated you. Rest, change your deck and try again.';updateFight();return}document.getElementById('log').textContent=`The Guardian strikes for ${hit} damage. Turn ${fight.turn}: energy restored.`;updateFight();renderHand()}
+function winBattle(){fight.boss=0;state.gold+=120;state.trophies+=18;state.wins++;state.level=Math.max(1,1+Math.floor(state.wins/3));save();document.getElementById('log').textContent='VICTORY! The Guardian falls. You earned 120 coins and 18 trophies.';updateFight();modal('DUNGEON CLEARED','Catacomb Guardian defeated!','🏆','VICTORY','You earned 120 coins, 18 trophies and a chest is ready.');renderChests()}
+function modal(title,art,tag,eyebrow,desc){document.getElementById('modalTitle').textContent=title;document.getElementById('modalArt').textContent=art;document.getElementById('modalTag').textContent=tag;document.getElementById('modalEyebrow').textContent=eyebrow;document.getElementById('modalDesc').textContent=desc;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function renderChests(){let n=state.wins;let list=[['Wooden Chest',0,'🟦','A small bundle of coins and cards.'],['Arcane Chest',2,'🟪','Better chance at Rare and Epic cards.'],['Royal Chest',5,'🟨','A premium chest with guaranteed rare loot.']];document.getElementById('chestlist').innerHTML=list.map(([name,need,art,desc])=>`<div class="offer"><div class="big">${art}</div><h3>${name}</h3><p>${desc}</p><button class="btn ${n>=need?'green':'blue'}" onclick="openChest('${name}',${need})">${n>=need?'OPEN CHEST':`Unlock at ${need} wins`}</button></div>`).join('')}
+function openChest(name,need){if(state.wins<need){toast('Win '+need+' battles to unlock this chest');return}let rewards=[{name:'120 Coins',art:'🪙',tag:'CURRENCY',desc:'A useful pouch of gold.',gold:120},{name:'Royal Squire card',art:'🛡️',tag:'COMMON CARD',desc:'A card duplicate converted into upgrade progress.',card:'knight'},{name:'Ember Mage card',art:'🔥',tag:'RARE CARD',desc:'A fiery spellcaster joins your collection.',card:'mage'},{name:'Frost Banner',art:'❄️',tag:'EPIC COSMETIC',desc:'A seasonal banner for your profile.',cosmetic:'Frost Banner'}];let r=rewards[Math.floor(Math.random()*rewards.length)];if(r.gold)state.gold+=r.gold;if(r.card&&!state.owned.includes(r.card))state.owned.push(r.card);else if(r.card)state.gold+=80;if(r.cosmetic&&!state.cosmetics.includes(r.cosmetic))state.cosmetics.push(r.cosmetic);save();modal(r.name,r.art,r.tag,name.toUpperCase(),r.desc);renderChests()}
+function openMystery(){let items=[['500 Coins','🪙','GOLD'],['Frost Banner','❄️','LIMITED COSMETIC'],['Arcane Card','🔮','RARE CARD'],['Royal Keep Trim','🏰','BASE DECORATION']];let r=items[Math.floor(Math.random()*items.length)];if(r[0].includes('Coins'))state.gold+=500;else if(!state.cosmetics.includes(r[0]))state.cosmetics.push(r[0]);else state.gold+=100;save();modal(r[0],r[1],r[2],'MYSTERY GIFT','A surprise from the Frostfall Festival!');}
+function redeem(){let code=document.getElementById('code').value.trim().toUpperCase();if(!code)return toast('Enter a code first');if(state.codes.includes(code))return toast('This code has already been used');let map={FROSTFALL:()=>{state.gold+=300;state.cosmetics.push('Frost Banner');modal('Frostfall Bundle','❄️','LIMITED','CODE REDEEMED','300 coins and a Frost Banner!')},LEGENDARY:()=>{state.gems+=15;modal('Gem Cache','💎','BONUS','CODE REDEEMED','15 gems added to your account!')},WELCOME:()=>{state.gold+=500;modal('Welcome Pack','🎁','STARTER','CODE REDEEMED','500 coins added to your account!')}};if(!map[code])return toast('Invalid or expired code');state.codes.push(code);map[code]();save();document.getElementById('code').value=''}
+function buyChest(name,cost){if(state.gold<cost)return toast('Not enough coins');state.gold-=cost;save();let r=cardData[Math.floor(Math.random()*cardData.length)];if(!state.owned.includes(r.id))state.owned.push(r.id);else state.gold+=60;save();modal(r.name, r.name==='Cinder Drake'?'🐉':'🃏',r.rarity.toUpperCase(),name.toUpperCase(),'You discovered '+r.name+'!');}
+function buyCoins(){if(state.daily)return toast('Daily coin pouch already claimed');state.daily=true;state.gold+=100;save();toast('100 coins claimed!')}
+function buyCosmetic(name,cost){if(state.cosmetics.includes(name))return toast('Already owned');if(state.gold<cost)return toast('Not enough coins');state.gold-=cost;state.cosmetics.push(name);save();modal(name,'🏰','COSMETIC','PURCHASE COMPLETE','Added to your cosmetic collection.')}
+function setBase(name,art){if(name!=='Royal Keep'&&!state.cosmetics.includes(name)){toast('Unlock this base skin in the shop or a mystery gift');return}state.base=name;document.getElementById('basepreview').querySelector('.basecastle').textContent=art;document.getElementById('baseName').textContent='Equipped: '+name;save();toast(name+' equipped')}
+function claimQuest(){if(state.quest)return toast('Daily bonus already claimed');if(state.wins<1)return toast('Win a battle first to complete your quest');state.quest=true;state.gold+=100;save();toast('Quest claimed! +100 coins')}
+function updateQuest(){document.getElementById('qbar').style.width=state.wins?'100%':'0%';document.getElementById('qcount').textContent=(state.wins?1:0)+'/1';document.getElementById('qbar2').style.width=state.upgraded?'100%':'0%';document.getElementById('qcount2').textContent=(state.upgraded?1:0)+'/1'}
+updateTop();renderCards();renderOps();renderBattleDeck();renderChests();renderBattleScene();updateQuest();
+</script>
+</body></html>
